@@ -203,6 +203,10 @@ export interface Incident {
   rupeesAtRisk: number;
   usersAffected: number;
   kitPath?: string;
+  /** Support replies from the Incident Kit, reused for every new report in a known incident. */
+  supportReplies?: { en: string; hinglish: string; ml: string; manglish?: string };
+  /** "What do the reporters share?", recomputed in code as reports attach. */
+  clusterSummary?: string;
 }
 
 export function getIncidents(): Record<string, Incident> {

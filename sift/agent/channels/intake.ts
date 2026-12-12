@@ -10,6 +10,7 @@
  */
 import { defineChannel, GET, POST } from "eve/channels";
 import { isSource } from "../lib/adapters";
+import { tryKnownIncidentFastPath } from "../lib/fast-path";
 import { filePart, prepareReport } from "../lib/intake";
 import { redactText } from "../lib/pii";
 import { addTimeline, appendAudit, findCaseByThread, getOutbox, patchCase, upsertApproval } from "../lib/store";
@@ -51,6 +52,10 @@ export default defineChannel<IntakeState, { state: IntakeState }, IntakeTarget, 
       const source = String(params.source);
       if (!isSource(source)) return Response.json({ error: `Unknown source "${source}"` }, { status: 400 });
       const { report: r, caseId, who, message } = prepareReport(source, (await req.json()) as Record<string, unknown>);
+      const fast = tryKnownIncidentFastPath(r, caseId, who.customerId);
+      if (fast.handled) {
+        return Response.json({ accepted: true, caseId, threadId: r.threadId, fastPath: true, incidentId: fast.incidentId }, { status: 202 });
+      }
       await from(r.threadId).send(message, {
         auth: SERVICE_AUTH(`${r.source}:${who.customerId ?? who.storeId ?? r.reporter.handle ?? r.reporter.name ?? "anon"}`),
         state: { caseId },

@@ -94,7 +94,8 @@ export const BOARD_HTML = String.raw`<!doctype html>
       return '<div class="card"><div class="row">' + sev(i.severity) + "<b>" + esc(i.id) + "</b> " + esc(i.title) + "</div>" +
         '<div class="row muted">' + lead + '<span class="pill">' + i.caseIds.length + " report(s) attached</span>" +
         (i.rupeesAtRisk ? '<span class="pill">' + rupees(i.rupeesAtRisk) + " at risk</span>" : "") +
-        '<span class="pill">' + esc(i.usersAffected) + " affected</span>" + (i.kitPath ? '<span class="pill">🧰 kit: ' + esc(i.kitPath) + "</span>" : "") + "</div></div>";
+        '<span class="pill">' + esc(i.usersAffected) + " affected</span>" + (i.kitPath ? '<span class="pill">🧰 kit: ' + esc(i.kitPath) + "</span>" : "") + "</div>" +
+        (i.clusterSummary ? '<div class="muted" style="margin-top:6px">🔎 ' + esc(i.clusterSummary) + "</div>" : "") + "</div>";
     }).join("") : '<div class="empty">No incidents.</div>';
 
     document.getElementById("outbox").innerHTML = s.outbox.length ? s.outbox.slice().reverse().map(function (o) {

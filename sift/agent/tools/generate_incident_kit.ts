@@ -18,6 +18,7 @@ export default defineTool({
     supportReplyEn: z.string(),
     supportReplyHinglish: z.string(),
     supportReplyMalayalam: z.string().describe("In Malayalam script"),
+    supportReplyManglish: z.string().optional().describe("Malayalam in English letters, for customers who write that way"),
     statusNoteDraft: z.string(),
     engineerBrief: z.string(),
     releaseGoNoGo: z.string().optional(),
@@ -37,7 +38,7 @@ export default defineTool({
 
     const dir = `incidents/${inc.id}`;
     const files: string[] = [];
-    files.push(writeOut(`${dir}/support-replies.md`, `# ${inc.id}: replies for support agents\n\n_${inc.title}_\n\n## English\n${k.supportReplyEn}\n\n## Hinglish\n${k.supportReplyHinglish}\n\n## Malayalam (machine-generated: needs a native speaker's review before real use)\n${k.supportReplyMalayalam}\n`));
+    files.push(writeOut(`${dir}/support-replies.md`, `# ${inc.id}: replies for support agents\n\n_${inc.title}_\n\n## English\n${k.supportReplyEn}\n\n## Hinglish\n${k.supportReplyHinglish}\n\n## Malayalam (machine-generated: needs a native speaker's review before real use)\n${k.supportReplyMalayalam}\n${k.supportReplyManglish ? `\n## Manglish\n${k.supportReplyManglish}\n` : ""}`));
     files.push(writeOut(`${dir}/status-note-draft.md`, `# Status-page draft (${inc.id})\n\n${k.statusNoteDraft}\n\n_Draft: publish only after the QA lead approves (publish_status_note)._\n`));
     files.push(writeOut(`${dir}/engineer-brief.md`, `# Engineer brief: ${inc.id} (${inc.severity})\n\n**${inc.title}**\n\n${k.engineerBrief}\n\n## Evidence\n${inc.evidence.map((e) => `- ${e}`).join("\n")}\n${k.releaseGoNoGo ? `\n## Release go/no-go\n${k.releaseGoNoGo}\n` : ""}`));
 
@@ -60,7 +61,11 @@ export default defineTool({
       `${inc.caseIds.length} case(s) attached`,
     ];
     files.push(writeOut(`${dir}/postmortem-draft.md`, `# Blameless postmortem (draft): ${inc.id}\n\n**What happened:** ${inc.title}\n\n## Timeline\n${timeline.map((t) => `- ${t}`).join("\n")}\n\n## Impact\n- ₹ at risk: ${inc.rupeesAtRisk}\n- People affected: ${inc.usersAffected}\n\n## Root cause\n_To be filled in by the owning team._\n\n## What went well / what to improve\n_To be filled in._\n`));
-    patchIncident(inc.id, (i) => ({ ...i, kitPath: `out/${dir}` }));
+    patchIncident(inc.id, (i) => ({
+      ...i,
+      kitPath: `out/${dir}`,
+      supportReplies: { en: k.supportReplyEn, hinglish: k.supportReplyHinglish, ml: k.supportReplyMalayalam, manglish: k.supportReplyManglish },
+    }));
     addTimeline(c.caseId, `Incident Kit written for ${inc.id}`);
     return { written: true, folder: `out/${dir}`, files };
   },
