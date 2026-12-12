@@ -65,6 +65,7 @@ export interface CaseRecord {
   caseId: string;
   reportId: string;
   threadId: string;
+  sessionId?: string;
   source: NormalizedReport["source"] | "desk" | "sentinel";
   reporterLabel: string;
   customerId?: string;
@@ -72,6 +73,11 @@ export interface CaseRecord {
   receivedAt: string;
   summary: string;
   textPreview: string;
+  /** Full report text as received (personal data is masked before engineers see it). */
+  text?: string;
+  attachments?: NormalizedReport["attachments"];
+  sourceMeta?: Record<string, unknown>;
+  replyChannel?: NormalizedReport["replyChannel"];
   flags: NormalizedReport["flags"];
   status: "new" | "triaging" | "awaiting_reporter" | "filed" | "attached_to_incident" | "pending_approval" | "closed";
   lane?: CaseLane;
