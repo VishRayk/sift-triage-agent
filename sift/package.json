@@ -10,10 +10,11 @@
     "build": "eve build",
     "deploy": "eve deploy",
     "dev": "eve dev",
-    "eval": "eve eval",
+    "eval": "SIFT_DATA_DIR=.eval-data SIFT_OUT_DIR=.eval-data/out eve eval",
     "start": "eve start",
     "typecheck": "tsc",
-    "test": "node --import tsx --test test/*.test.ts"
+    "test": "node --import tsx --test test/*.test.ts",
+    "eval:core": "SIFT_DATA_DIR=.eval-data SIFT_OUT_DIR=.eval-data/out eve eval --tag core"
   },
   "dependencies": {
     "@ai-sdk/google": "4.0.139",
