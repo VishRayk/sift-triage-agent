@@ -23,6 +23,21 @@
 > **Sift: the triage desk that finds before it asks.**
 > Everyone else improves bug reports. Sift also makes them unnecessary. *The best bug report is the one nobody had to write.*
 
+### Names, and why we chose them
+
+The brief says *"All users, stores and the app are fictional"* but never names the app, the store or the network. We need names for the fake data, the replies and the demo. All of them are **invented**. Each one was checked with a web search on 2026-12-12, so we don't accidentally point at a real business.
+
+| Name | What it is | Why this name |
+|---|---|---|
+| **Sift** | Our agent | "To sift" means to sort through something and separate the useful from the rest, like sifting flour or sand. That's the agent's job: real bugs from non-bugs, duplicates from new problems, urgent money issues from minor ones. Short and easy to say in a demo. *Note:* a US fraud-prevention company is also called Sift. Using the common English word as an agent name is fine, and we use none of their branding. Fallback names if we want to avoid the overlap: Triago, Bugsy, Nirnay ("decision" in Hindi), Clarity. |
+| **ChantaGo** | The fictional Kochi grocery delivery app | **"Chanta"** (ചന്ത) is Malayalam for a local market, and **"Go"** suggests delivery: roughly "the market, delivered", which fits a Kochi grocery app. The search found no real app or company by this name (the closest was an unrelated savings app, "ChamaGo"). |
+| **BasketBee** | The *other* grocery app in the wrong screenshot (report #4) | It has to look clearly different from ChantaGo (different name, colours, logo), so the screenshot check is unambiguous in the demo. No real app by this name found. |
+| **VayuNet** | The fictional mobile network in north Kerala (the 14 OTP complaints) | Using a real operator's name would blame a real company for a made-up outage. **"Vayu"** means air or wind, a natural fit for a wireless network. No real operator by this name found (a fibre company called "Vayu Online" in Andhra Pradesh is unrelated). |
+| **Kayalvaram Stores** | The fictional store partner (report #7) | We first used "Ernakulam Fresh Mart", but a real shop called "Fresh Mart" is listed in Ernakulam. In our story that store's staff fight with customers, so we picked an invented name. **"Kayal"** (കായൽ) is Malayalam for backwater, a nod to Kochi. No real store by this name found. |
+| **Divya Nair** | The QA lead | Taken from the brief. |
+
+**Changing them later:** in code, the app and store names live in one settings file, so a rename is a one-line change. The agent name also appears in folder names and the README, so decide on it before the build starts.
+
 ### Three MVPs (each one can be demoed on its own)
 
 | MVP | What it is |
@@ -582,7 +597,7 @@ Everything is fictional. Each fixture plants the facts a scenario needs, so ever
 | `otp_delivery.json` | SMS delivery rate for VayuNet in north Kerala drops from 97% to 8% after 21:40; other carriers normal |
 | `support_chats.json` | The 14 OTP messages: same carrier and region, **mixed app versions** (4.8.2 and 4.9.0) |
 | `issues.json` | #312 *closed, fixed in 4.8.1*: "Cart quantity resets to 1 after app resume (Android 13)" · #298 closed: staging checkout crash (the "again") · #341 open: cart sync issue (for the intern) |
-| `pricing_rules.json` | Late-night pricing 23:00–05:00, +8% on selected categories; the partner store "Ernakulam Fresh Mart" (fictional); shown prices **match** the rule |
+| `pricing_rules.json` | Late-night pricing 23:00–05:00, +8% on selected categories; the partner store "Kayalvaram Stores" (fictional); shown prices **match** the rule |
 | `play_reviews.json` | The 1-star review with Play-style metadata: device, `androidOsVersion`, `appVersionName` 4.9.0, `starRating` 1 |
 | `app_screen_reference.json` | ChantaGo brand cues (name, colours, bottom-nav labels, cart layout) for checking screenshots |
 | `attachments/` | `basketbee-cart.png` (a screenshot of a *fictional other* app, made by us) · power user's recording as keyframes + a tap log (used as evidence only) · *optional:* 1–2 voice notes in Malayalam/Hindi, if you record them |
@@ -895,7 +910,7 @@ Plus the opt-in built-in **`ask_question`** (`eve add tool/ask_question`) for cl
 
 **Still open:**
 1. **Repo name:** OK with `VishRayk/sift-triage-agent`?
-2. **Names:** OK with **"Sift"** for the agent and **"ChantaGo"** for the fictional app?
+2. **Names:** OK with **"Sift"** for the agent and **"ChantaGo"** for the fictional app? (Reasons in the Headline → Names.)
 3. **Demo video:** is one required or nice to have?
 4. **Languages:** do you read Hindi or Malayalam? This decides how much of Sift's Hindi and Malayalam output we can check by eye.
 
