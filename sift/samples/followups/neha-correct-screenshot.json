@@ -1,0 +1,14 @@
+{
+  "source": "email",
+  "threadId": "neha-cart",
+  "reply": {
+    "text": "Oops, sorry, wrong app! Here's ChantaGo. I removed the banana chips on the website but the app still shows them.",
+    "attachments": [
+      {
+        "filename": "chantago-cart.png",
+        "contentType": "image/png",
+        "path": "chantago-cart.png"
+      }
+    ]
+  }
+}

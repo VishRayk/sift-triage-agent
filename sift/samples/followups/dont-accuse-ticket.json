@@ -1,0 +1,15 @@
+{
+  "source": "support_ticket",
+  "payload": {
+    "ticketId": "T-90455",
+    "subject": "money cut",
+    "description": "₹1,890 debited from my account but I didn't get anything!! Please refund.",
+    "requester": {
+      "name": "Lakshmi",
+      "email": "lakshmi.pillai@example.com",
+      "phone": "+91 90000 01016"
+    },
+    "createdAt": "2026-12-12T07:30:00+05:30",
+    "channel": "web_form"
+  }
+}

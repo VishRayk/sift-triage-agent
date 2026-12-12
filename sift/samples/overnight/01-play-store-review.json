@@ -1,0 +1,20 @@
+{
+  "source": "play_store",
+  "payload": {
+    "reviewId": "gp:AOqpTOE7c2Lr0WQ",
+    "authorName": "Anand R",
+    "comments": [
+      {
+        "userComment": {
+          "text": "App not working. Worst app. 1 star.",
+          "lastModified": "2026-12-11T21:32:00+05:30",
+          "starRating": 1,
+          "reviewerLanguage": "en",
+          "device": "Redmi 9A",
+          "androidOsVersion": 31,
+          "appVersionName": "4.9.0"
+        }
+      }
+    ]
+  }
+}

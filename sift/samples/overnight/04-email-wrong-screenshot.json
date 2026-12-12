@@ -1,0 +1,18 @@
+{
+  "source": "email",
+  "payload": {
+    "messageId": "<cart-1@example.com>",
+    "threadId": "neha-cart",
+    "from": "neha.thomas@example.com",
+    "subject": "Cart wrong",
+    "body": "The cart is showing wrong items, see screenshot.",
+    "receivedAt": "2026-12-11T22:05:00+05:30",
+    "attachments": [
+      {
+        "filename": "basketbee-cart.png",
+        "contentType": "image/png",
+        "path": "basketbee-cart.png"
+      }
+    ]
+  }
+}

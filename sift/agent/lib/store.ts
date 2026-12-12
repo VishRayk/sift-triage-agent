@@ -307,11 +307,11 @@ export function addPage(p: Omit<Page, "id" | "pagedAt" | "storyTime">, idempoten
   return { page, duplicate: false };
 }
 
-export function addRecord(collection: "feedback" | "proposals" | "regression-tests" | "notices", record: Record<string, unknown>) {
+export function addRecord(collection: "feedback" | "proposals" | "regression-tests" | "notices" | "fix-notices", record: Record<string, unknown>) {
   update<Array<Record<string, unknown>>>(`${collection}.json`, [], (all) => [...all, { ...record, at: new Date().toISOString() }]);
 }
 
-export function getRecords(collection: "feedback" | "proposals" | "regression-tests" | "notices"): Array<Record<string, unknown>> {
+export function getRecords(collection: "feedback" | "proposals" | "regression-tests" | "notices" | "fix-notices"): Array<Record<string, unknown>> {
   return readJson(`${collection}.json`, []);
 }
 

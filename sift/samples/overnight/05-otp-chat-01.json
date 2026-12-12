@@ -1,0 +1,13 @@
+{
+  "source": "support_chat",
+  "payload": {
+    "chatId": "chat-C1101",
+    "messageId": "m-C1101-1",
+    "message": "update kazhinjathinu shesham login aavunnilla, OTP varunnilla",
+    "user": {
+      "id": "C1101",
+      "phone": "+91 90000 01101"
+    },
+    "sentAt": "2026-12-11T22:10:00+05:30"
+  }
+}

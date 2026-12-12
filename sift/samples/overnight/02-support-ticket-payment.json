@@ -1,0 +1,15 @@
+{
+  "source": "support_ticket",
+  "payload": {
+    "ticketId": "T-90412",
+    "subject": "Payment issue",
+    "description": "Payment cut ho gaya but order nahi hua!!! ₹1,240 gaya. Refund kab milega?",
+    "requester": {
+      "name": "Arjun",
+      "email": "arjun.mehta@example.com",
+      "phone": "+91 90000 01001"
+    },
+    "createdAt": "2026-12-12T00:20:00+05:30",
+    "channel": "web_form"
+  }
+}

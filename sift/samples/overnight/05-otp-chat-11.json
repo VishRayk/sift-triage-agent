@@ -1,0 +1,13 @@
+{
+  "source": "support_chat",
+  "payload": {
+    "chatId": "chat-C1111",
+    "messageId": "m-C1111-1",
+    "message": "Since the update I can't log in, OTP never comes.",
+    "user": {
+      "id": "C1111",
+      "phone": "+91 90000 01111"
+    },
+    "sentAt": "2026-12-11T23:20:00+05:30"
+  }
+}

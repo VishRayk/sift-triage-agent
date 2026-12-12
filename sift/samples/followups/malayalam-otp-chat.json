@@ -1,0 +1,13 @@
+{
+  "source": "support_chat",
+  "payload": {
+    "chatId": "chat-C1006-ml",
+    "messageId": "m-C1006-ml",
+    "message": "ഒടിപി വരുന്നില്ല, ലോഗിൻ ചെയ്യാൻ പറ്റുന്നില്ല",
+    "user": {
+      "id": "C1006",
+      "phone": "+91 90000 01006"
+    },
+    "sentAt": "2026-12-12T07:10:00+05:30"
+  }
+}

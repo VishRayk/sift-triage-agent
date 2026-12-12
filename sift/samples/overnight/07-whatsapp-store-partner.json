@@ -1,0 +1,11 @@
+{
+  "source": "whatsapp",
+  "payload": {
+    "messageId": "wamid.KAY001",
+    "from": "+91 90000 02001",
+    "profileName": "Kayalvaram Stores",
+    "storeId": "S-KAY-01",
+    "text": "Prices are wrong in your app, customers are fighting with my staff.",
+    "receivedAt": "2026-12-11T23:40:00+05:30"
+  }
+}

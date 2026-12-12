@@ -1,0 +1,13 @@
+{
+  "source": "support_chat",
+  "payload": {
+    "chatId": "chat-C1104",
+    "messageId": "m-C1104-1",
+    "message": "OTP varunnilla. Since the update I can't log in",
+    "user": {
+      "id": "C1104",
+      "phone": "+91 90000 01104"
+    },
+    "sentAt": "2026-12-11T22:31:00+05:30"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "source": "slack_qa",
+  "payload": {
+    "channelName": "#qa-staging",
+    "event": {
+      "type": "message",
+      "user": "meera.qa",
+      "text": "Checkout crashing on staging again.",
+      "ts": "1796992320.000000",
+      "channel": "C0QASTAGING"
+    }
+  }
+}

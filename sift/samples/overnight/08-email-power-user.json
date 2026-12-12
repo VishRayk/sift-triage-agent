@@ -1,0 +1,18 @@
+{
+  "source": "email",
+  "payload": {
+    "messageId": "<cart-reset@example.com>",
+    "threadId": "faisal-cart-reset",
+    "from": "faisal.kareem@example.com",
+    "subject": "Cart quantity resets to 1 (Android 13, v4.8.2)",
+    "body": "Steps to reproduce:\n1. Add Toned milk 500 ml to the cart and set quantity to 3\n2. Switch to WhatsApp for about 30 seconds\n3. Come back to ChantaGo and open the cart\nResult: quantity shows 1 instead of 3.\nDevice: Pixel 7, Android 13, ChantaGo v4.8.2. Happens every time. Screen recording attached.",
+    "receivedAt": "2026-12-12T00:45:00+05:30",
+    "attachments": [
+      {
+        "filename": "cart-reset-recording.mp4",
+        "contentType": "video/mp4",
+        "path": "cart-reset-recording.mp4"
+      }
+    ]
+  }
+}
