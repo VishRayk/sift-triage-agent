@@ -9,6 +9,7 @@
  * Optional auth: set INTAKE_WEBHOOK_SECRET and send it as the `x-sift-secret` header.
  */
 import { defineChannel, GET, POST } from "eve/channels";
+import { call } from "eve/events";
 import { isSource } from "../lib/adapters";
 import { tryKnownIncidentFastPath } from "../lib/fast-path";
 import { filePart, prepareReport } from "../lib/intake";
@@ -102,7 +103,7 @@ export default defineChannel<IntakeState, { state: IntakeState }, IntakeTarget, 
         sessionId: ctx.session.id,
         interactionId: String(d.interactionId ?? d.id),
         caseId: ctx.channel.state.caseId ?? undefined,
-        toolName: d.request?.toolName ?? d.call?.name ?? d.toolName,
+        toolName: (d.subject?.callId ? call(ctx.view, d.subject.callId)?.name : undefined) ?? d.request?.toolName ?? d.toolName,
         prompt: d.request?.prompt ?? d.prompt ?? d.display?.title,
         input: d.request?.toolInput ?? d.call?.input ?? d.input,
         openedAt: new Date().toISOString(),

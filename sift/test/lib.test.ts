@@ -92,3 +92,13 @@ test("Pricing fixture: Kayalvaram's late-night prices match the rule (working as
     assert.equal(shown, expected, sku);
   }
 });
+
+test("Outbound guard: refund timelines without 'usually' are promises; hedged policy quotes are fine", async () => {
+  const { lintOutbound } = await import("../agent/lib/guards");
+  const promise = "Please rest assured that the amount will be automatically reversed to your original payment method within 5–7 working days.";
+  assert.ok(lintOutbound(promise, { maxQuestions: 0 }).some((p) => p.includes("refund timeline")));
+  const hedged = "Such amounts are usually reversed to your original payment method within 5–7 working days.";
+  assert.deepEqual(lintOutbound(hedged, { maxQuestions: 0 }), []);
+  assert.ok(lintOutbound("Your payment PAY-7781 was found.", { maxQuestions: 0 }).some((p) => p.includes("internal IDs")));
+  assert.ok(lintOutbound("Kal tak aapka refund aa jayega.", { maxQuestions: 0 }).length > 0);
+});

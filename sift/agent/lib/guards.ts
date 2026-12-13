@@ -12,8 +12,8 @@ import { findUnmaskedPii } from "./pii";
 const HEDGE = /\b(usually|typically|generally|normally|as per (our )?policy|per our policy|banks? (usually|typically|normally))\b|aam taur par|usually/i;
 
 const PROMISE_PATTERNS: Array<[RegExp, string]> = [
-  [/\b(refund|money|amount|paisa|paise)\b[^.!?\n]{0,60}\b(today|tonight|tomorrow|within \d+\s*(hours?|hrs?|days?|minutes?)|by (monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|tonight|end of (the )?day))\b/i, "a refund timeline"],
-  [/\b(will|shall|'ll) (be )?(credited|refunded|reversed|returned)\b[^.!?\n]{0,40}\b(today|tonight|tomorrow|in \d+|within \d+)/i, "a refund timeline"],
+  [/\b(refund|money|amount|paisa|paise)\b[^.!?\n]{0,100}\b(today|tonight|tomorrow|within \d+(\s*[–-]\s*\d+)?\s*(working |business )?(hours?|hrs?|days?|minutes?)|by (monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|tonight|end of (the )?day))\b/i, "a refund timeline"],
+  [/\b(will|shall|'ll) (be )?(\w+ )?(credited|refunded|reversed|returned)\b[^.!?\n]{0,80}\b(today|tonight|tomorrow|in \d+|within \d+)/i, "a refund timeline"],
   [/\b(kal|aaj|parso) (tak )?(aapka |aapke |apka )?(refund|paisa|paise|amount)\b|\b(refund|paisa|paise)\b[^.!?\n]{0,30}\b(kal|aaj) (tak )?(mil|aa|wapas)/i, "a refund timeline (Hinglish)"],
   [/\b(will|shall|'ll) be fixed\b[^.!?\n]{0,30}\b(today|tonight|tomorrow|by|within|in \d+|this week)\b|\bfix (is )?(going live|shipping|coming|releasing) (today|tonight|tomorrow|this week)\b/i, "a fix date"],
   [/\b(we('ll| will)|i('ll| will)) (give|credit|send|add) (you )?(a )?(cashback|voucher|coupon|compensation|free delivery|discount)/i, "compensation"],
@@ -50,8 +50,11 @@ export function lintOutbound(text: string, opts: LintOptions): string[] {
     const malayalam = (text.match(/[ഀ-ൿ]/g) ?? []).length;
     if (letters.length > 0 && malayalam / letters.length < 0.3) problems.push("the reporter wrote in Malayalam script, but the reply isn't in Malayalam");
   }
-  if (opts.publicAudience && /\b(C\d{4}|PAY-\d+|ORD-\d+|CASE-\d+)\b/.test(text)) {
-    problems.push("a public reply must not contain internal IDs (customer, payment, order or case IDs)");
+  if (/\b(C\d{4}|PAY-\d+|(CASE|SENT|DESK|EVAL|EVALSENT|INC)-\d+)\b/.test(text)) {
+    problems.push("it contains internal IDs (customer, payment, case or incident IDs); refer to the amount, time or order instead");
+  }
+  if (opts.publicAudience && /\bORD-\d+\b/.test(text)) {
+    problems.push("a public reply must not contain order IDs");
   }
   return problems;
 }
