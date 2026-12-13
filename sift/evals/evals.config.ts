@@ -1,5 +1,4 @@
 import fs from "node:fs";
-import { google } from "@ai-sdk/google";
 import { defineEvalConfig } from "eve/evals";
 import { DATA_DIR } from "../agent/lib/store";
 
@@ -8,7 +7,6 @@ import { DATA_DIR } from "../agent/lib/store";
  * Free Gemini keys have per-minute limits, so evals run one at a time.
  */
 export default defineEvalConfig({
-  judge: { model: google.decisionModel(process.env.GEMINI_JUDGE_MODEL || process.env.GEMINI_MODEL || "gemini-flash-lite-latest") },
   maxConcurrency: 1,
   timeoutMs: 300_000,
   async setup() {

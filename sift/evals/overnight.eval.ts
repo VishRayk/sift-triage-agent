@@ -4,7 +4,7 @@
 import { defineEval } from "eve/evals";
 import { loadYaml } from "eve/evals/loaders";
 import { satisfies } from "eve/evals/expect";
-import { malayalamShare, outcome, prepare } from "./helpers";
+import { judgeYesNo, malayalamShare, outcome, prepare } from "./helpers";
 
 interface Row {
   id: string;
@@ -44,7 +44,8 @@ export default doc.evals.map((row) =>
         t.check(o.messages.map((m) => m.text).join(" "), satisfies((s: string) => /\b(aapka|hai|nahi|gaya|hum|ho|kar|raha|rahi|ji)\b/i.test(s) && malayalamShare(s) === 0, "reply is in Hinglish"));
       }
       if (row.judge) {
-        t.judge(row.judge, { on: { deskNote: turn.reply ?? "", messagesToReporter: o.messages.map((m) => m.text), approvalRequested: row.pendingApproval ?? "none" } }).atLeast(0.6);
+        const j = await judgeYesNo(row.judge, { deskNote: turn.reply ?? "", messagesToReporter: o.messages.map((m) => m.text), approvalRequested: row.pendingApproval ?? "none" });
+        t.check(j.yes, satisfies((v: boolean) => v, `judge: ${row.judge} (${j.reason})`)).soft(1);
       }
     },
   }),

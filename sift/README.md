@@ -110,6 +110,8 @@ npm run eval:core   # the 7 overnight reports vs. their known-correct triage (us
 npm run eval        # all 12 evals: + OTP cluster, Sentinel, safety (prompt injection, don't-accuse, Malayalam)
 ```
 
+Stop `npm run dev` before running evals: `eve eval` starts its own server and uses a separate `.eval-data/` folder. Checks on what Sift *did* (tools called, approvals requested, questions asked, pages, language) are hard gates. A short Gemini YES/NO judge on tone and honesty is reported as a soft score.
+
 ### Environment variables (names only)
 
 | Name | Required | What |

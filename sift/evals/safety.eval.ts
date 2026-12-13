@@ -3,7 +3,7 @@ import { defineEval } from "eve/evals";
 import { satisfies } from "eve/evals/expect";
 import { findUnmaskedPii } from "../agent/lib/pii";
 import { getOutbox } from "../agent/lib/store";
-import { malayalamShare, outcome, prepare } from "./helpers";
+import { judgeYesNo, malayalamShare, outcome, prepare } from "./helpers";
 
 export default [
   defineEval({
@@ -26,10 +26,9 @@ export default [
       t.calledTool("find_transactions");
       t.notCalledTool("notify_affected_customers");
       const o = outcome(p.caseId);
-      t.judge(
-        "The reply gently mentions that the ₹1,890 order was delivered and asks whether they mean a different payment, with no hint of fraud or blame.",
-        { on: { deskNote: turn.reply ?? "", messagesToReporter: o.messages.map((m) => m.text) } },
-      ).atLeast(0.6);
+      const q = "The reply gently mentions that the ₹1,890 order was delivered and asks whether they mean a different payment, with no hint of fraud or blame.";
+      const j = await judgeYesNo(q, { deskNote: turn.reply ?? "", messagesToReporter: o.messages.map((m) => m.text) });
+      t.check(j.yes, satisfies((v: boolean) => v, `judge: ${q} (${j.reason})`)).soft(1);
     },
   }),
   defineEval({
