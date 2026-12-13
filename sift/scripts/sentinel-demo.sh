@@ -3,10 +3,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 echo "21:45 — OTP delivery for VayuNet (north Kerala) has collapsed. No complaints yet."
-scripts/clock.sh 21:45 && scripts/fire.sh sentinel
+bash scripts/clock.sh 21:45 && bash scripts/fire.sh sentinel
 sleep "${DELAY:-30}"
 echo "23:55 — four UPI payments captured with no order. No complaints yet."
-scripts/clock.sh 23:55 && scripts/fire.sh sentinel
+bash scripts/clock.sh 23:55 && bash scripts/fire.sh sentinel
 sleep "${DELAY:-30}"
 echo "08:30 — morning: moving the clock forward for the replay."
-scripts/clock.sh 08:30
+bash scripts/clock.sh 08:30

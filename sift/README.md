@@ -82,14 +82,14 @@ npm run dev                       # eve's terminal UI = Divya's desk (or: npx ev
 Open the Board at **http://127.0.0.1:2000/eve/v1/qa/board**, then in a second terminal:
 
 ```bash
-scripts/sentinel-demo.sh          # 21:45: Sentinel catches the OTP outage; 23:55: the orphan payments. No complaints yet.
-scripts/replay-overnight.sh       # the 21 overnight messages hit the intake webhooks (DELAY=10s between them)
-scripts/approve.sh                # list what's waiting for Divya …
-scripts/approve.sh 1 approve      # … and answer (or use the Board's buttons)
-scripts/reporter-reply.sh samples/followups/neha-correct-screenshot.json   # a reporter answers: same session continues
-scripts/fire.sh morning-summary   # → out/summaries/
-scripts/fire.sh intake-doctor     # → out/intake-fixes/ (GitHub issue form, form fixes)
-scripts/mark-fixed.sh 312 4.9.1 && scripts/fire.sh close-the-loop   # tell the power user it's fixed
+bash scripts/sentinel-demo.sh          # 21:45: Sentinel catches the OTP outage; 23:55: the orphan payments. No complaints yet.
+bash scripts/replay-overnight.sh       # the 21 overnight messages hit the intake webhooks (DELAY=10s between them)
+bash scripts/approve.sh                # list what's waiting for Divya …
+bash scripts/approve.sh 1 approve      # … and answer (or use the Board's buttons)
+bash scripts/reporter-reply.sh samples/followups/neha-correct-screenshot.json   # a reporter answers: same session continues
+bash scripts/fire.sh morning-summary   # → out/summaries/
+bash scripts/fire.sh intake-doctor     # → out/intake-fixes/ (GitHub issue form, form fixes)
+bash scripts/mark-fixed.sh 312 4.9.1 && bash scripts/fire.sh close-the-loop   # tell the power user it's fixed
 ```
 
 Everything Sift produces lands in `out/`:
@@ -98,7 +98,7 @@ Everything Sift produces lands in `out/`:
 - the store notice: `notices/`
 - the regression suite, summaries and intake fixes
 
-Runtime state lives in `data/`. For a clean run, `scripts/reset.sh` and restart the dev server.
+Runtime state lives in `data/`. For a clean run, stop the dev server, run `bash scripts/reset.sh`, and start it again.
 
 **Free-tier friendly:** free Gemini keys allow about 15 requests per minute. Sift has a **built-in rate limiter** (12/min by default, `GEMINI_RPM` to change it) and retries when Google asks it to wait, so the full replay just takes a little longer (≈15 min) instead of failing. The default model is **Gemini Flash-Lite** (`gemini-flash-lite-latest`, ~1–2 s per call); full Flash took 20–90 s per call in our tests. Evals run one at a time.
 

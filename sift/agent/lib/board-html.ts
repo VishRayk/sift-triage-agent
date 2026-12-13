@@ -109,7 +109,7 @@ export const BOARD_HTML = String.raw`<!doctype html>
         '<td class="lane">' + esc(c.lane || "") + "</td><td>" + esc(c.status) + '<div class="muted">' + esc([c.links.ticket, c.links.incident, c.links.issue].filter(Boolean).join(" · ")) + "</div></td>" +
         "<td>" + (c.rupeesAtRisk ? rupees(c.rupeesAtRisk) : "") + "</td></tr>";
     }).join("");
-    document.getElementById("cases").innerHTML = rows ? "<table><tr><th>Sev</th><th>Case</th><th>Verdict</th><th>Lane</th><th>Status / links</th><th>₹ at risk</th></tr>" + rows + "</table>" : '<div class="empty">No reports yet: run scripts/replay-overnight.sh</div>';
+    document.getElementById("cases").innerHTML = rows ? "<table><tr><th>Sev</th><th>Case</th><th>Verdict</th><th>Lane</th><th>Status / links</th><th>₹ at risk</th></tr>" + rows + "</table>" : '<div class="empty">No reports yet: run bash scripts/replay-overnight.sh</div>';
 
     document.getElementById("fixes").innerHTML = s.intakeFixes.length ? s.intakeFixes.map(function (p) {
       return '<div class="card"><b>' + esc(p.source) + "</b>: " + esc(p.problem) + '<div class="muted">' + esc(p.evidence) + "</div><pre>" + esc(p.fix) + "</pre></div>";
