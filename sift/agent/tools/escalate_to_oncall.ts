@@ -1,7 +1,9 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { resolveCase } from "../lib/case-context";
-import { addPage, addTimeline, getCase, patchCase } from "../lib/store";
+import { addPage, addTimeline, getCase, getIncidents, getPages, patchCase } from "../lib/store";
+
+const TEAM_CATEGORIES: Record<string, string[]> = { payments: ["payment"], auth: ["login_otp"], release: ["crash"], mobile: ["crash"] };
 import { redactText } from "../lib/pii";
 
 export default defineTool({
@@ -15,7 +17,16 @@ export default defineTool({
   }),
   async execute(input, ctx) {
     const c = resolveCase(ctx);
-    const incidentId = getCase(c.caseId)?.links.incident;
+    let incidentId = getCase(c.caseId)?.links.incident;
+    // Already paged for an open incident of the same kind (e.g. Sentinel paged before this complaint)? Don't page twice.
+    if (!incidentId) {
+      const open = Object.values(getIncidents()).find(
+        (i) => i.status === "open" && TEAM_CATEGORIES[input.team]?.includes(i.category) && getPages().some((p) => p.team === input.team && (p.incidentId === i.id || i.caseIds.includes(p.caseId))),
+      );
+      if (open) {
+        return { paged: false, alreadyPaged: true, team: input.team, incidentId: open.id, note: `${input.team} on-call is already handling ${open.id} (${open.title}). Join it with create_or_join_incident using clusterKey "${open.clusterKey}".` };
+      }
+    }
     const key = `${incidentId ?? c.caseId}:${input.team}`;
     const { page, duplicate } = addPage(
       { team: input.team, caseId: c.caseId, incidentId, summary: redactText(input.summary), evidence: input.evidence.map(redactText) },

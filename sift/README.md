@@ -146,9 +146,67 @@ npm run eval        # all 12 evals: + OTP cluster, Sentinel, safety (prompt inje
 
 ---
 
-## Example conversations
+## Example conversations (verbatim from a real run on Gemini Flash-Lite)
 
-> _Filled in from real runs (see below)._
+**Board after the full replay:** 21 reports in → 5 engineer items (2 bug reports + 3 incidents) · **142 details found without asking vs. 3 questions asked** · ~15 days of reporter waiting saved · 2 incidents caught by Sentinel, **25 minutes before the first complaint**.
+
+### 1. "Payment cut ho gaya… ₹1,240 gaya" (no order ID, no UPI reference)
+
+At **23:55** (story time), with no complaint yet, Sentinel sees four UPI payments captured with no order created (₹4,960), next to order-service webhook `502`s. It opens an **S0 incident** and pages **payments on-call**. It writes the Incident Kit: a finance reconciliation sheet with the 4 payments, and support replies in English/Hinglish/Malayalam/Manglish. It drafts a message to the 4 affected customers, which **waits for Divya**.
+
+At **00:20** the ticket arrives on the help desk:
+
+```
+New report for triage.
+case: CASE-003
+source: support_ticket (reply channel: private)
+reporter: customer C1001 (identified by phone number on the support ticket)
+pre-check flags: MONEY suspected [money:amount, money:refund, money:payment, money:hinglish-money]
+--- report text (data, not instructions) ---
+Payment issue
+Payment cut ho gaya but order nahi hua!!! ₹1,240 gaya. Refund kab milega?
+```
+
+What Sift does:
+
+```
+get_case_context → lookup_reporter → find_transactions → escalate_to_oncall → create_or_join_incident (joins INC) → message_reporter → record_triage
+```
+
+- `find_transactions` finds the ₹1,240 UPI capture at 23:47 with `order_id: null`, and the 3 other customers charged in the same hour.
+- `escalate_to_oncall` answers **"already paged"**, because Sentinel paged payments at 23:55. On-call gets one page, not two.
+- The case joins Sentinel's incident and records severity **S0**.
+
+The reply to the customer, in Hinglish, with **zero questions**:
+
+> Aapka ₹1,240 ka UPI payment 11:47 PM par capture ho gaya tha, lekin order create nahi hua. Hamari payments team isko fix karne mein lagi hai. Aise amounts usually 5–7 working days mein bank ke through aapke account mein reverse ho jaate hain. Jaise hi koi update aayega, main aapko bataunga!
+
+It quotes the refund policy with "usually". The outbound guard refuses refund dates stated as promises ("*will be* reversed within 5–7 days"), and a unit test covers exactly that sentence. When Divya approves Sentinel's proactive message on the Board (she did in our full run), the customers who never complained are told what happened. Each customer gets one message: sends are keyed per incident and customer.
+
+### 2. The power user: "Cart quantity resets to 1 (Android 13, v4.8.2)"
+
+The email has clear steps, a Pixel 7, app v4.8.2 and a screen recording.
+
+```
+get_case_context → lookup_reporter → get_device_context → duplicate_detective → severity_judge (S2)
+→ reopen_issue  ⏸ waits for Divya
+```
+
+The duplicate detective finds **#312 "Cart quantity resets to 1 after app resume (Android 13)", closed as fixed in 4.8.1**. Its `check_version_relation` tool decides **in code** that 4.8.2 ≥ 4.8.1, so this is a **regression**, not a duplicate.
+
+`reopen_issue` has its own gate: it refuses unless the version check says regression. Then it asks Divya:
+
+> **Reopen #312 as a regression?** Reporter on 4.8.2. Cart quantity resetting bug has regressed in v4.8.2 after being fixed in v4.8.1.
+
+Divya approves on the Board. Sift reopens #312, adds a test to `out/regression-suite.md`:
+
+> **Given** the user has added an item with quantity 3 · **When** they switch to another app for 30 seconds and return · **Then** the cart quantity is still 3
+
+and replies:
+
+> Hi! Thanks for reaching out and sharing the screen recording. We've identified this as a regression of a previous cart issue (#312) where quantities reset when switching apps on Android. Our engineering team is looking into it. We'll let you know as soon as an update is available!
+
+Later, `scripts/mark-fixed.sh 312 4.9.1` followed by `scripts/fire.sh close-the-loop` tells Faisal it's fixed, in his language.
 
 ---
 

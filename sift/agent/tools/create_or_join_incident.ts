@@ -1,7 +1,7 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { resolveCase } from "../lib/case-context";
-import { addTimeline, createOrJoinIncident, getCase, patchCase, patchIncident } from "../lib/store";
+import { addTimeline, createOrJoinIncident, getCase, linkPagesToIncident, patchCase, patchIncident } from "../lib/store";
 import { sentinelLeadMinutes } from "../lib/impact";
 
 export default defineTool({
@@ -37,6 +37,7 @@ export default defineTool({
       severity: x.severity ?? incident.severity,
       verdict: x.verdict ?? `Part of incident ${incident.id}: ${incident.title}`,
     }));
+    linkPagesToIncident(c.caseId, incident.id);
     addTimeline(c.caseId, created ? `Opened incident ${incident.id}` : `Attached to incident ${incident.id}`);
     const lead = sentinelLeadMinutes(incident);
     return {

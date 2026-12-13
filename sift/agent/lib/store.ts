@@ -254,6 +254,11 @@ export function createOrJoinIncident(
   return { incident, created };
 }
 
+/** Link a case's earlier pages to its incident (a case may page before it joins the incident). */
+export function linkPagesToIncident(caseId: string, incidentId: string) {
+  update<Page[]>("oncall.json", [], (all) => all.map((p) => (p.caseId === caseId && !p.incidentId ? { ...p, incidentId } : p)));
+}
+
 export function patchIncident(id: string, fn: (i: Incident) => Incident) {
   update<Record<string, Incident>>("incidents.json", {}, (all) => (all[id] ? { ...all, [id]: fn(all[id]) } : all));
 }
