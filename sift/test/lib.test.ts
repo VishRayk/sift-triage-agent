@@ -119,3 +119,10 @@ test("'as per our policy' does not excuse a refund-date promise", async () => {
   assert.ok(lintOutbound(draft, { maxQuestions: 0 }).some((p) => p.includes("refund timeline")));
   assert.deepEqual(lintOutbound("As per our policy, such amounts are usually refunded within 5-7 business days.", { maxQuestions: 0 }), []);
 });
+
+test("Replies don't mix scripts (Devanagari inside Hinglish or Malayalam)", async () => {
+  const { lintOutbound } = await import("../agent/lib/guards");
+  assert.ok(lintOutbound("Aap ise Account → Help → Payments mein track kar सकते hain.", { maxQuestions: 0, language: "hinglish" }).some((p) => p.includes("Devanagari")));
+  assert.ok(lintOutbound("नमस्कारം ജോസഫ്, വിലകൾ ശരിയാണ്.", { maxQuestions: 0, language: "ml" }).some((p) => p.includes("Devanagari")));
+  assert.deepEqual(lintOutbound("Aap ise Account → Help → Payments mein track kar sakte hain.", { maxQuestions: 0, language: "hinglish" }), []);
+});

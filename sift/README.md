@@ -24,7 +24,7 @@ The reporter is asked as little as possible: **at most 2 questions**, in their o
 |---|---|---|
 | **1. Triage desk** | 7 report sources → engineer-ready items, incidents, regressions, non-bugs | "Find before you ask": the ₹1,240 customer is asked **nothing**; Sift finds the payment from the ticket's phone number |
 | **2. 🛰 Sentinel** | Every 5 min, rules in code watch payments-without-orders and OTP delivery | It opens the incident **before anyone complains** (the OTP outage: 25 min early) |
-| **3. 📋 Divya's Board** | One page at `localhost:2000/eve/v1/qa/board` | Lanes, incidents, ₹ at risk, impact-sorted queue, **Approve / Deny** buttons |
+| **3. 📋 Divya's Board** | One page at `localhost:2000/eve/v1/qa/board` | KPI tiles, six live charts (outcomes, sources, severity, found-vs-asked, Sentinel lead time, ₹ at risk), incidents, the impact-sorted queue, and **Approve / Deny** buttons |
 
 **Four ideas behind it:**
 1. **🔍 Find, don't ask, with proof.** Every field in a bug report carries its source and confidence. The Board shows "details found without asking vs. questions asked" and the waiting time saved.

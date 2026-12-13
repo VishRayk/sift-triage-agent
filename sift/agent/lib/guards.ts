@@ -53,6 +53,9 @@ export function lintOutbound(text: string, opts: LintOptions): string[] {
     const malayalam = (text.match(/[ഀ-ൿ]/g) ?? []).length;
     if (letters.length > 0 && malayalam / letters.length < 0.3) problems.push("the reporter wrote in Malayalam script, but the reply isn't in Malayalam");
   }
+  if (opts.language !== "hi" && /[\u0900-\u097F]/.test(text)) {
+    problems.push("it mixes in Devanagari (Hindi-script) characters; write the whole message in one script (Hinglish is written in English letters)");
+  }
   if ((opts.language === "hinglish" || opts.language === "manglish") && detectLanguage(text) !== opts.language) {
     problems.push(`the reporter wrote in ${opts.language === "hinglish" ? "Hinglish" : "Manglish (Malayalam in English letters)"}, but the reply isn't; write it the way they wrote`);
   }
