@@ -12,6 +12,8 @@ Divya leads QA for **ChantaGo**, a grocery delivery app in Kochi. Every morning 
 
 The reporter is asked as little as possible: **at most 2 questions**, in their own language (English, Hinglish, Manglish, Malayalam), and only for what no tool can find.
 
+> **Presentation:** [`docs/Sift-presentation.pptx`](docs/Sift-presentation.pptx), 13 slides with speaker notes.
+
 > *All people, stores, networks and apps here are fictional* (ChantaGo, BasketBee, VayuNet, Kayalvaram Stores).
 
 ---
