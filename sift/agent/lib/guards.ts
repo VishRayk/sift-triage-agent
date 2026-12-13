@@ -11,7 +11,8 @@ import { getCases, getOutbox } from "./store";
 
 // ─── Outbound message lint ───────────────────────────────────────────────────
 
-const HEDGE = /\b(usually|typically|generally|normally|as per (our )?policy|per our policy|banks? (usually|typically|normally))\b|aam taur par|usually/i;
+// Only real hedges count. "as per our policy" does NOT turn "will be refunded within 5–7 days" into a non-promise.
+const HEDGE = /\b(usually|typically|generally|normally)\b|aam taur par|aksar|saadharanayi|സാധാരണയായി/i;
 
 const PROMISE_PATTERNS: Array<[RegExp, string]> = [
   [/\b(refund|money|amount|paisa|paise)\b[^.!?\n]{0,100}\b(today|tonight|tomorrow|within \d+(\s*[–-]\s*\d+)?\s*(working |business )?(hours?|hrs?|days?|minutes?)|by (monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|tonight|end of (the )?day))\b/i, "a refund timeline"],

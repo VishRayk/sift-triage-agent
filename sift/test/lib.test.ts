@@ -112,3 +112,10 @@ test("Reply language is checked against what the reporter wrote", async () => {
   assert.equal(requiredReplyLanguage("Prices are wrong in your app"), undefined, "English reports may get the preferred language");
   assert.equal(languageMismatch(requiredReplyLanguage("OTP varunnilla"), "ഒടിപി ഉടൻ ലഭിക്കും"), undefined, "Manglish reporter may get Malayalam script");
 });
+
+test("'as per our policy' does not excuse a refund-date promise", async () => {
+  const { lintOutbound } = await import("../agent/lib/guards");
+  const draft = "Our team is already looking into this, and any amount where an order wasn't created will be automatically refunded within 5-7 business days as per our policy.";
+  assert.ok(lintOutbound(draft, { maxQuestions: 0 }).some((p) => p.includes("refund timeline")));
+  assert.deepEqual(lintOutbound("As per our policy, such amounts are usually refunded within 5-7 business days.", { maxQuestions: 0 }), []);
+});
