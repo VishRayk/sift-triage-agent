@@ -1,5 +1,7 @@
 # Sift: the triage desk that finds before it asks
 
+**GitHub:** https://github.com/VishRayk/sift-triage-agent · **Demo video:** [`media/sift-demo.mp4`](https://github.com/VishRayk/sift-triage-agent/blob/main/media/sift-demo.mp4) · **Slides:** [`sift/docs/Sift-presentation.pptx`](https://github.com/VishRayk/sift-triage-agent/blob/main/sift/docs/Sift-presentation.pptx)
+
 > **Problem 27: The "It's Broken" Bug Report** · built on [eve](https://eve.dev) 1.11 · runs locally with one Gemini key · nothing to deploy
 
 Divya leads QA for **ChantaGo**, a grocery delivery app in Kochi. Every morning her queue says "not working", from a Play Store review, a support ticket, a store partner's WhatsApp, a Slack message. Someone has to go back and ask the same five questions. Half the reporters never reply. Last month a payment bug sat for two days as *"payment issue pls check"* while 40 people had been charged without an order.
