@@ -4,7 +4,7 @@
  * the model can act on: it rewrites the message or fills the gap, then tries again.
  */
 import type { ApprovalPolicy, ApprovalResponsePolicy } from "eve/tools/approval";
-import { QA_LEAD } from "./brand";
+import { OTHER_APPS, QA_LEAD } from "./brand";
 import { detectLanguage } from "./language";
 import { findUnmaskedPii } from "./pii";
 import { getCases, getOutbox } from "./store";
@@ -53,6 +53,8 @@ export function lintOutbound(text: string, opts: LintOptions): string[] {
     const malayalam = (text.match(/[ഀ-ൿ]/g) ?? []).length;
     if (letters.length > 0 && malayalam / letters.length < 0.3) problems.push("the reporter wrote in Malayalam script, but the reply isn't in Malayalam");
   }
+  const named = OTHER_APPS.filter((a) => text.toLowerCase().includes(a.toLowerCase()));
+  if (named.length) problems.push(`it names another company's app (${named.join(", ")}); say "another app" instead`);
   if (opts.language !== "hi" && /[\u0900-\u097F]/.test(text)) {
     problems.push("it mixes in Devanagari (Hindi-script) characters; write the whole message in one script (Hinglish is written in English letters)");
   }

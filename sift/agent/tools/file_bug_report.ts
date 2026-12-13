@@ -40,7 +40,7 @@ function toMarkdown(id: string, r: Input): string {
 ${r.summary}
 
 ## Steps to reproduce
-${r.steps.map((s, i) => `${i + 1}. ${s}`).join("\n") || "_Not reproducible yet_"}
+${r.steps.map((s, i) => `${i + 1}. ${s.replace(/^\s*(step\s*)?\d+[.):-]\s*/i, "")}`).join("\n") || "_Not reproducible yet_"}
 
 **Expected:** ${r.expected}
 **Actual:** ${r.actual}

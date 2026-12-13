@@ -25,6 +25,8 @@ export const APP = {
 export const STORE_PARTNER_NAME = "Kayalvaram Stores";
 export const CARRIER_IN_INCIDENT = "VayuNet";
 export const OTHER_APP_IN_SCREENSHOT = "BasketBee";
+/** Other companies' apps Sift must never name to customers (no free advertising, no blame). */
+export const OTHER_APPS = [OTHER_APP_IN_SCREENSHOT];
 
 export const QA_LEAD = {
   name: "Divya Nair",

@@ -126,3 +126,9 @@ test("Replies don't mix scripts (Devanagari inside Hinglish or Malayalam)", asyn
   assert.ok(lintOutbound("नमस्कारം ജോസഫ്, വിലകൾ ശരിയാണ്.", { maxQuestions: 0, language: "ml" }).some((p) => p.includes("Devanagari")));
   assert.deepEqual(lintOutbound("Aap ise Account → Help → Payments mein track kar sakte hain.", { maxQuestions: 0, language: "hinglish" }), []);
 });
+
+test("Replies never name another company's app", async () => {
+  const { lintOutbound } = await import("../agent/lib/guards");
+  assert.ok(lintOutbound('The screenshot appears to be from another app ("BasketBee"), easy to mix up!', { maxQuestions: 1 }).some((p) => p.includes("another company's app")));
+  assert.deepEqual(lintOutbound("The screenshot looks like it's from another app, easy to mix up! Could you share your ChantaGo cart?", { maxQuestions: 1 }), []);
+});
