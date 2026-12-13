@@ -109,7 +109,17 @@ export default defineChannel<IntakeState, { state: IntakeState }, IntakeTarget, 
         openedAt: new Date().toISOString(),
         status: "open",
       });
-      if (ctx.channel.state.caseId) patchCase(ctx.channel.state.caseId, (x) => ({ ...x, status: "pending_approval" }));
+      const LANE_BY_TOOL: Record<string, "not_a_bug" | "engineer_ready" | "money_trust"> = {
+        close_not_a_bug: "not_a_bug",
+        reopen_issue: "engineer_ready",
+        post_public_review_reply: "engineer_ready",
+        notify_affected_customers: "money_trust",
+        publish_status_note: "money_trust",
+      };
+      const tool = (d.subject?.callId ? call(ctx.view, d.subject.callId)?.name : undefined) ?? "";
+      if (ctx.channel.state.caseId) {
+        patchCase(ctx.channel.state.caseId, (x) => ({ ...x, status: "pending_approval", lane: x.lane ?? LANE_BY_TOOL[tool] }));
+      }
       appendAudit({ event: "interaction.opened", sessionId: ctx.session.id, caseId: ctx.channel.state.caseId, data: d });
     },
     "interaction.settled"(event, ctx) {
@@ -121,6 +131,11 @@ export default defineChannel<IntakeState, { state: IntakeState }, IntakeTarget, 
         status: "settled",
         decision: d.optionId ?? d.outcome ?? d.decision,
       });
+      if (ctx.channel.state.caseId) {
+        patchCase(ctx.channel.state.caseId, (x) =>
+          x.status === "pending_approval" ? { ...x, status: x.links.incident ? "attached_to_incident" : x.links.ticket || x.links.issue ? "filed" : "triaging" } : x,
+        );
+      }
       appendAudit({ event: "interaction.settled", sessionId: ctx.session.id, caseId: ctx.channel.state.caseId, data: d });
     },
   },

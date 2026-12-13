@@ -35,7 +35,7 @@ export default defineTool({
   async execute(r, ctx) {
     const c = resolveCase(ctx);
     patchIssue(r.issueId, { status: "open", resolution: undefined, reopenedAt: new Date().toISOString(), reopenEvidence: { reporterVersion: r.reporterVersion, reason: r.reason, evidence: r.evidence }, linkedReports: [c.caseId] });
-    patchCase(c.caseId, (x) => ({ ...x, status: "filed", links: { ...x.links, issue: r.issueId } }));
+    patchCase(c.caseId, (x) => ({ ...x, status: "filed", lane: x.lane ?? "engineer_ready", verdict: x.verdict ?? `Regression of ${r.issueId} (reporter on ${r.reporterVersion})`, links: { ...x.links, issue: r.issueId } }));
     addTimeline(c.caseId, `Reopened ${r.issueId} (regression in ${r.reporterVersion})`);
     return { reopened: true, issueId: r.issueId };
   },

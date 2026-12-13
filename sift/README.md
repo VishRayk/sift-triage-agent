@@ -100,7 +100,7 @@ Everything Sift produces lands in `out/`:
 
 Runtime state lives in `data/`. For a clean run, `scripts/reset.sh` and restart the dev server.
 
-**Free-tier note:** free Gemini keys have per-minute and per-day request limits. The replay waits between messages (`DELAY=15 scripts/replay-overnight.sh` to slow down further). Evals run one at a time.
+**Free-tier friendly:** free Gemini keys allow about 15 requests per minute. Sift has a **built-in rate limiter** (12/min by default, `GEMINI_RPM` to change it) and retries when Google asks it to wait, so the full replay just takes a little longer (≈15 min) instead of failing. The default model is **Gemini Flash-Lite** (`gemini-flash-lite-latest`, ~1–2 s per call); full Flash took 20–90 s per call in our tests. Evals run one at a time.
 
 ### Tests
 
@@ -115,7 +115,8 @@ npm run eval        # all 12 evals: + OTP cluster, Sentinel, safety (prompt inje
 | Name | Required | What |
 |---|---|---|
 | `GOOGLE_GENERATIVE_AI_API_KEY` | **yes** | Gemini API key |
-| `GEMINI_MODEL`, `GEMINI_FAST_MODEL`, `GEMINI_JUDGE_MODEL` | no | Override models (default `gemini-flash-latest`) |
+| `GEMINI_MODEL`, `GEMINI_FAST_MODEL`, `GEMINI_JUDGE_MODEL` | no | Override models (default `gemini-flash-lite-latest`) |
+| `GEMINI_RPM` | no | Max Gemini requests per minute (default 12; free keys allow ~15) |
 | `INTAKE_WEBHOOK_SECRET` | no | If set, webhooks must send it as `x-sift-secret` |
 | `QA_CONSOLE_TOKEN` | no | If set, the Board and approve routes need it as a bearer token |
 | `SIFT_FAST_PATH` | no | `0` sends known-incident complaints through the full agent too |

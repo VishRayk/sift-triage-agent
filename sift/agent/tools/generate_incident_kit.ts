@@ -18,7 +18,7 @@ export default defineTool({
     supportReplyEn: z.string(),
     supportReplyHinglish: z.string(),
     supportReplyMalayalam: z.string().describe("In Malayalam script"),
-    supportReplyManglish: z.string().optional().describe("Malayalam in English letters, for customers who write that way"),
+    supportReplyManglish: z.string().describe("Malayalam in English letters (e.g. 'Njangal ithu nokkukayaanu'), for customers who write that way"),
     statusNoteDraft: z.string(),
     engineerBrief: z.string(),
     releaseGoNoGo: z.string().optional(),

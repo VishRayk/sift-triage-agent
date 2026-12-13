@@ -19,6 +19,7 @@ export default defineTool({
     response: qaLeadOnly,
   },
   async execute({ reason, explanation }, ctx) {
+    // The intake channel already set lane=not_a_bug when this approval opened (so the Board shows it while Divya decides).
     const c = resolveCase(ctx);
     patchCase(c.caseId, (x) => ({ ...x, status: "closed", lane: "not_a_bug", verdict: x.verdict ?? `Not a bug: ${reason}` }));
     addTimeline(c.caseId, `Closed as not a bug (${reason}): ${explanation}`);

@@ -2,7 +2,7 @@ import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { resolveCase } from "../lib/case-context";
 import { outboundGuard, qaLeadOnly } from "../lib/guards";
-import { addOutbox, addTimeline, getIncidents } from "../lib/store";
+import { addOutbox, addTimeline, getCases, getIncidents, patchIncident } from "../lib/store";
 
 const input = z.object({
   incidentId: z.string(),
@@ -18,7 +18,17 @@ export default defineTool({
     "The QA lead approves before anything is sent.",
   inputSchema: input,
   approval: {
-    request: outboundGuard<Input>((i) => i.text, (i) => ({ maxQuestions: 0, language: i.language }), "user-approval"),
+    request: async (ctx) => {
+      const input = ctx.toolInput as Input | undefined;
+      const inc = input ? getIncidents()[input.incidentId] : undefined;
+      const mine = Object.values(getCases()).find((c) => c.sessionId === ctx.session.id)?.caseId;
+      if (inc?.proactiveRequestedBy && inc.proactiveRequestedBy !== mine) {
+        return { type: "denied", reason: `Already requested for ${inc.id} (by ${inc.proactiveRequestedBy}); it's waiting for the QA lead. Don't request it again.` };
+      }
+      const status = await outboundGuard<Input>((i) => i.text, (i) => ({ maxQuestions: 0, language: i.language }), "user-approval")(ctx);
+      if (status === "user-approval" && inc && mine) patchIncident(inc.id, (i) => ({ ...i, proactiveRequestedBy: mine }));
+      return status;
+    },
     prompt: ({ input }) => `Proactively message ${input.customerIds.length} affected customer(s) who haven't complained (${input.incidentId})?\n\n"${input.text}"`,
     response: qaLeadOnly,
   },

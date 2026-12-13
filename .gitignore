@@ -16,3 +16,6 @@ sift/out/
 # misc
 *.log
 .DS_Store
+
+# build artifacts
+*.zip

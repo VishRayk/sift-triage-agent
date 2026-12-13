@@ -207,6 +207,8 @@ export interface Incident {
   supportReplies?: { en: string; hinglish: string; ml: string; manglish?: string };
   /** "What do the reporters share?", recomputed in code as reports attach. */
   clusterSummary?: string;
+  /** Which case asked the QA lead to message affected customers (one request per incident). */
+  proactiveRequestedBy?: string;
 }
 
 export function getIncidents(): Record<string, Incident> {

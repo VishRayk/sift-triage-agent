@@ -34,6 +34,7 @@ export default defineTool({
       questionsAsked: x.questionsAsked + q,
       language: m.language,
       status: q > 0 && x.status !== "filed" && x.status !== "attached_to_incident" ? "awaiting_reporter" : x.status,
+      lane: x.lane ?? (q > 0 ? "needs_info" : x.lane),
     }));
     addTimeline(c.caseId, q > 0 ? `Asked the reporter ${q} question(s)` : "Replied to the reporter");
     return { sent: true, messageId: msg.id, channel: c.source, questionsAsked: q };

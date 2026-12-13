@@ -28,7 +28,15 @@ export default defineTool({
         incident.firstComplaintAt = complaintAt;
       }
     }
-    patchCase(c.caseId, (x) => ({ ...x, links: { ...x.links, incident: incident.id }, status: x.source === "sentinel" ? x.status : "attached_to_incident" }));
+    patchCase(c.caseId, (x) => ({
+      ...x,
+      links: { ...x.links, incident: incident.id },
+      status: x.source === "sentinel" ? x.status : "attached_to_incident",
+      lane: x.lane ?? (incident.category === "payment" || incident.category === "login_otp" ? "money_trust" : "engineer_ready"),
+      category: x.category ?? incident.category,
+      severity: x.severity ?? incident.severity,
+      verdict: x.verdict ?? `Part of incident ${incident.id}: ${incident.title}`,
+    }));
     addTimeline(c.caseId, created ? `Opened incident ${incident.id}` : `Attached to incident ${incident.id}`);
     const lead = sentinelLeadMinutes(incident);
     return {

@@ -22,7 +22,7 @@ export default defineTool({
       key,
     );
     if (!duplicate) addTimeline(c.caseId, `Paged ${input.team} on-call (${page.id})`);
-    patchCase(c.caseId, (x) => ({ ...x, flags: { ...x.flags, signals: [...new Set([...x.flags.signals, "escalated"])] } }));
+    patchCase(c.caseId, (x) => ({ ...x, lane: x.lane ?? "money_trust", flags: { ...x.flags, signals: [...new Set([...x.flags.signals, "escalated"])] } }));
     return { paged: !duplicate, alreadyPaged: duplicate, pageId: page.id, team: input.team };
   },
 });

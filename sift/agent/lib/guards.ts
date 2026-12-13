@@ -5,6 +5,7 @@
  */
 import type { ApprovalPolicy, ApprovalResponsePolicy } from "eve/tools/approval";
 import { QA_LEAD } from "./brand";
+import { detectLanguage } from "./language";
 import { findUnmaskedPii } from "./pii";
 
 // ─── Outbound message lint ───────────────────────────────────────────────────
@@ -49,6 +50,9 @@ export function lintOutbound(text: string, opts: LintOptions): string[] {
     const letters = text.replace(/[^\p{L}]/gu, "");
     const malayalam = (text.match(/[ഀ-ൿ]/g) ?? []).length;
     if (letters.length > 0 && malayalam / letters.length < 0.3) problems.push("the reporter wrote in Malayalam script, but the reply isn't in Malayalam");
+  }
+  if ((opts.language === "hinglish" || opts.language === "manglish") && detectLanguage(text) !== opts.language) {
+    problems.push(`the reporter wrote in ${opts.language === "hinglish" ? "Hinglish" : "Manglish (Malayalam in English letters)"}, but the reply isn't; write it the way they wrote`);
   }
   if (/\b(C\d{4}|PAY-\d+|(CASE|SENT|DESK|EVAL|EVALSENT|INC)-\d+)\b/.test(text)) {
     problems.push("it contains internal IDs (customer, payment, case or incident IDs); refer to the amount, time or order instead");
