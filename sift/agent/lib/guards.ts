@@ -7,6 +7,7 @@ import type { ApprovalPolicy, ApprovalResponsePolicy } from "eve/tools/approval"
 import { QA_LEAD } from "./brand";
 import { detectLanguage } from "./language";
 import { findUnmaskedPii } from "./pii";
+import { getCases, getOutbox } from "./store";
 
 // ─── Outbound message lint ───────────────────────────────────────────────────
 
@@ -98,3 +99,34 @@ export const qaLeadOnly: ApprovalResponsePolicy = ({ request, response }) => {
   }
   return { status: "rejected", reason: `Only the QA lead (${QA_LEAD.name}) can approve this.` };
 };
+
+/**
+ * The reply language the REPORT demands, detected in code from what the reporter wrote
+ * (not from the language the model claims it used). English reports may get the customer's preferred language.
+ */
+export function requiredReplyLanguage(reportText: string | undefined): "hinglish" | "manglish" | "ml" | undefined {
+  if (!reportText) return undefined;
+  const lang = detectLanguage(reportText);
+  return lang === "en" ? undefined : lang;
+}
+
+export function languageMismatch(required: ReturnType<typeof requiredReplyLanguage>, reply: string): string | undefined {
+  if (!required) return undefined;
+  const got = detectLanguage(reply);
+  const ok = required === "manglish" ? got === "manglish" || got === "ml" : got === required;
+  if (ok) return undefined;
+  const name = { hinglish: "Hinglish", manglish: "Manglish (Malayalam in English letters)", ml: "Malayalam script" }[required];
+  return `the reporter wrote in ${name}, so the reply must be in ${name} too`;
+}
+
+/**
+ * Reporters are answered before anything waits on the QA lead: an approval pauses the turn, and the
+ * reporter shouldn't wait hours for Divya. Returns a denial reason if this session's case has a reporter
+ * who hasn't been replied to yet (Sentinel cases have no reporter).
+ */
+export function replyFirstReason(sessionId: string): string | undefined {
+  const c = Object.values(getCases()).find((x) => x.sessionId === sessionId);
+  if (!c || c.source === "sentinel" || c.source === "desk" || c.replyChannel === "public_only") return undefined;
+  const answered = getOutbox().some((m) => m.caseId === c.caseId && (m.kind === "reply" || m.kind === "question"));
+  return answered ? undefined : "Reply to the reporter first (message_reporter), then request this: an approval pauses the turn and the reporter shouldn't wait for it.";
+}

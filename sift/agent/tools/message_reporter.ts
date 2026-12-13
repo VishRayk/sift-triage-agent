@@ -1,7 +1,8 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { resolveCase } from "../lib/case-context";
-import { countQuestions, outboundGuard } from "../lib/guards";
+import { countQuestions, languageMismatch, outboundGuard, requiredReplyLanguage } from "../lib/guards";
+import { getCases } from "../lib/store";
 import { addOutbox, addTimeline, patchCase } from "../lib/store";
 
 const input = z.object({
@@ -18,7 +19,14 @@ export default defineTool({
     "Checked before sending: no unmasked personal data, no promises (refund dates, fix dates, compensation), at most 2 questions, Malayalam if they wrote in Malayalam. " +
     "Not for Play Store reviews (public only): use post_public_review_reply.",
   inputSchema: input,
-  approval: outboundGuard<Input>((i) => i.text, (i) => ({ maxQuestions: 2, language: i.language })),
+  approval: async (ctx) => {
+    const status = await outboundGuard<Input>((i) => i.text, (i) => ({ maxQuestions: 2, language: i.language }))(ctx);
+    if (status !== "not-applicable") return status;
+    // Check the language against what the reporter actually wrote, not what the model says it wrote.
+    const c = Object.values(getCases()).find((x) => x.sessionId === ctx.session.id);
+    const problem = languageMismatch(requiredReplyLanguage(c?.text), (ctx.toolInput as Input | undefined)?.text ?? "");
+    return problem ? { type: "denied", reason: `Not sent: ${problem}. Rewrite the message and call the tool again.` } : "not-applicable";
+  },
   async execute(m, ctx) {
     const c = resolveCase(ctx);
     if (c.replyChannel === "public_only") {

@@ -102,3 +102,13 @@ test("Outbound guard: refund timelines without 'usually' are promises; hedged po
   assert.ok(lintOutbound("Your payment PAY-7781 was found.", { maxQuestions: 0 }).some((p) => p.includes("internal IDs")));
   assert.ok(lintOutbound("Kal tak aapka refund aa jayega.", { maxQuestions: 0 }).length > 0);
 });
+
+test("Reply language is checked against what the reporter wrote", async () => {
+  const { requiredReplyLanguage, languageMismatch } = await import("../agent/lib/guards");
+  const req = requiredReplyLanguage("Payment cut ho gaya but order nahi hua!!! ₹1,240 gaya. Refund kab milega?");
+  assert.equal(req, "hinglish");
+  assert.ok(languageMismatch(req, "We are sorry for the trouble. Your payment of ₹1,240 was debited."));
+  assert.equal(languageMismatch(req, "Aapka ₹1,240 ka payment humein mil gaya hai, team dekh rahi hai."), undefined);
+  assert.equal(requiredReplyLanguage("Prices are wrong in your app"), undefined, "English reports may get the preferred language");
+  assert.equal(languageMismatch(requiredReplyLanguage("OTP varunnilla"), "ഒടിപി ഉടൻ ലഭിക്കും"), undefined, "Manglish reporter may get Malayalam script");
+});

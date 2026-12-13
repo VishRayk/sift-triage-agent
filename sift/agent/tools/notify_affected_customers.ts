@@ -1,7 +1,7 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { resolveCase } from "../lib/case-context";
-import { outboundGuard, qaLeadOnly } from "../lib/guards";
+import { outboundGuard, qaLeadOnly, replyFirstReason } from "../lib/guards";
 import { addOutbox, addTimeline, getCases, getIncidents, patchIncident } from "../lib/store";
 
 const input = z.object({
@@ -19,6 +19,8 @@ export default defineTool({
   inputSchema: input,
   approval: {
     request: async (ctx) => {
+      const first = replyFirstReason(ctx.session.id);
+      if (first) return { type: "denied", reason: first };
       const input = ctx.toolInput as Input | undefined;
       const inc = input ? getIncidents()[input.incidentId] : undefined;
       const mine = Object.values(getCases()).find((c) => c.sessionId === ctx.session.id)?.caseId;

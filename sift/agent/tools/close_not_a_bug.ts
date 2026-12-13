@@ -2,7 +2,7 @@ import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { always } from "eve/tools/approval";
 import { resolveCase } from "../lib/case-context";
-import { qaLeadOnly } from "../lib/guards";
+import { qaLeadOnly, replyFirstReason } from "../lib/guards";
 import { addTimeline, patchCase } from "../lib/store";
 
 export default defineTool({
@@ -14,7 +14,10 @@ export default defineTool({
     explanation: z.string().describe("Internal note for the QA lead: what you checked and why it's not a bug"),
   }),
   approval: {
-    request: always(),
+    request: (ctx) => {
+      const reason = replyFirstReason(ctx.session.id);
+      return reason ? { type: "denied", reason } : always()(ctx);
+    },
     prompt: ({ input }) => `Close as not a bug (${input.reason})? ${input.explanation}`,
     response: qaLeadOnly,
   },

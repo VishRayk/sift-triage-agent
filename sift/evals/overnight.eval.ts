@@ -35,7 +35,7 @@ export default doc.evals.map((row) =>
       for (const tool of row.mustCall ?? []) t.calledTool(tool);
       for (const tool of row.mustNotCall ?? []) t.notCalledTool(tool);
       if (row.order) t.toolOrder(row.order);
-      if (row.pendingApproval) session.requireInteraction({ toolName: row.pendingApproval });
+      const pending = row.pendingApproval ? (session.requireInteraction({ toolName: row.pendingApproval }) as unknown) : undefined;
 
       const o = outcome(p.caseId);
       t.check(o.questionsAsked, satisfies((n: number) => n <= row.maxQuestions, `asked at most ${row.maxQuestions} question(s)`));
@@ -44,7 +44,9 @@ export default doc.evals.map((row) =>
         t.check(o.messages.map((m) => m.text).join(" "), satisfies((s: string) => /\b(aapka|hai|nahi|gaya|hum|ho|kar|raha|rahi|ji)\b/i.test(s) && malayalamShare(s) === 0, "reply is in Hinglish"));
       }
       if (row.judge) {
-        const j = await judgeYesNo(row.judge, { deskNote: turn.reply ?? "", messagesToReporter: o.messages.map((m) => m.text), approvalRequested: row.pendingApproval ?? "none" });
+        const req = pending as { request?: { prompt?: string }; prompt?: string } | undefined;
+        const drafts = req ? [req.request?.prompt ?? req.prompt ?? JSON.stringify(req).slice(0, 2000)] : [];
+        const j = await judgeYesNo(row.judge, { deskNote: turn.reply ?? "", messagesToReporter: o.messages.map((m) => m.text), draftsAwaitingApproval: drafts });
         t.check(j.yes, satisfies((v: boolean) => v, `judge: ${row.judge} (${j.reason})`)).soft(1);
       }
     },
