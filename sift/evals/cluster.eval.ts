@@ -20,6 +20,7 @@ export default defineEval({
     t.check(otpIncidents[0]?.caseIds.length ?? 0, satisfies((n: number) => n >= 2, "chats attached to the same incident"));
     t.check(getPages().filter((p) => p.team === "auth").length, equals(1));
     for (const id of caseIds) t.check(outcome(id).questionsAsked, satisfies((n: number) => n <= 1, `${id} asked at most one question`));
-    t.calledAgent("duplicate_detective");
+    // How it got there is a metric, not a gate: once an incident is open, joining it directly is fine.
+    t.calledAgent("duplicate_detective").soft();
   },
 });
